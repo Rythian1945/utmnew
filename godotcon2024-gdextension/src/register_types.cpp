@@ -7,6 +7,7 @@
 
 #include "gnode.h"
 #include "gmain.h"
+#include "glinkedlistnodes.h"
 
 using namespace godot;
 
@@ -16,6 +17,7 @@ void initialize_gdextension_types(ModuleInitializationLevel p_level)
 		return;
 	}
 	GDREGISTER_CLASS(GNode);
+	GDREGISTER_CLASS(LinkedListNodes);
 	GDREGISTER_CLASS(GMain);
 }
 

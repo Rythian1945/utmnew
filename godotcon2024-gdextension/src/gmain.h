@@ -1,3 +1,4 @@
+#pragma once
 #include "gdstar.h"
 #include <chrono>
 #include <cstdlib>
@@ -54,7 +55,7 @@ protected:
         D_METHOD("get_startID"),
         &GMain::get_startID
     );
-
+    //TODO: Fix floats
     ADD_PROPERTY(
         PropertyInfo(Variant::FLOAT, "startID"),
         "set_startID",
@@ -76,6 +77,8 @@ protected:
         "set_endID",
         "get_endID"
     );
+
+    ClassDB::bind_method(D_METHOD("play", "value"), &GMain::play);
 }
 public:
 
@@ -84,18 +87,33 @@ public:
     int startID;
     int endID;
 
-    void play() {
-        LinkedListNodes* listOfNodes = new LinkedListNodes();
+    void play(Node* node) {
+        UtilityFunctions::print("PLAY ENTRY: safe test");
 
-        listOfNodes->mixTheMap(listOfNodes);
+        // Safe cast
+        auto* list = Object::cast_to<LinkedListNodes>(node);
+        if (!list) {
+            UtilityFunctions::printerr("Invalid LinkedListNodes pointer");
+            return;
+        }
+        
+        //list->printAll();
+        Graph* graph = new Graph(list, distanceForVertexConnection, vertexIdDistance);
+        graph->createGrid(list->head);
+        //graph.listOfNodes->printAll();
 
-        Graph graph(listOfNodes, distanceForVertexConnection, vertexIdDistance);
-        graph.createGrid(listOfNodes->head);
+        if (!list) {
+            UtilityFunctions::printerr("nodes pointer is null");
+            return;
+        }
 
-        Dstar dstar(&graph, startID, endID, listOfNodes);
-
+        if (!list->head) {
+            UtilityFunctions::printerr("nodes->head is null");
+            return;
+        }
+        Dstar dstar(graph, startID, endID, list);
         dstar.Main();
-
+        delete graph;
     }
 
     void set_distanceForVertexConnection(float _distanceForVertexConnection) {distanceForVertexConnection = _distanceForVertexConnection;}
@@ -109,10 +127,10 @@ public:
 
     GMain()
     {
-        distanceForVertexConnection = 0;
-        vertexIdDistance = 0;
+        distanceForVertexConnection = 100;
+        vertexIdDistance = 25;
         startID = 0;
-        endID = 0;
+        endID = 80;
     }
 
     void _ready() {

@@ -31,22 +31,32 @@ protected:
     static void _bind_methods() {
         ClassDB::bind_method(D_METHOD("getG"), &GNode::getG);
         ClassDB::bind_method(D_METHOD("getID"), &GNode::getID);
+		ClassDB::bind_method(D_METHOD("setID", "value"), &GNode::setID);
         ClassDB::bind_method(D_METHOD("getRHS"), &GNode::getRHS);
         ClassDB::bind_method(D_METHOD("getAvailable"), &GNode::getAvailable);
         ClassDB::bind_method(D_METHOD("getChanged"), &GNode::getChanged);
+		ClassDB::bind_method(D_METHOD("get_loc_x"), &GNode::get_loc_x);
+		ClassDB::bind_method(D_METHOD("get_loc_y"), &GNode::get_loc_y);
+		ClassDB::bind_method(D_METHOD("get_loc_z"), &GNode::get_loc_z);
 
-        PropertyInfo info_id(Variant::INT, "id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
+        PropertyInfo info_id(Variant::INT, "id", PROPERTY_HINT_NONE, "");
         ClassDB::add_property("GNode", info_id, "", "getID");
-        PropertyInfo info_rhs(Variant::FLOAT, "rhs", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
+        PropertyInfo info_rhs(Variant::FLOAT, "rhs", PROPERTY_HINT_NONE, "");
         ClassDB::add_property("GNode", info_rhs, "", "getRHS");
-        PropertyInfo info_g(Variant::FLOAT, "g", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
+        PropertyInfo info_g(Variant::FLOAT, "g", PROPERTY_HINT_NONE, "");
         ClassDB::add_property("GNode", info_g, "", "getG");
-        PropertyInfo info_available(Variant::FLOAT, "nodeAvailable", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
+        PropertyInfo info_available(Variant::BOOL, "nodeAvailable", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
         ClassDB::add_property("GNode", info_available, "", "getAvailable");
-        PropertyInfo info_changed(Variant::FLOAT, "nodeChanged", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
+        PropertyInfo info_changed(Variant::BOOL, "nodeChanged", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY);
         ClassDB::add_property("GNode", info_changed, "", "getChanged");
+		PropertyInfo info_x(Variant::FLOAT, "location/x", PROPERTY_HINT_NONE, "");
+    	ClassDB::add_property("GNode", info_x, "", "get_loc_x");
+		PropertyInfo info_y(Variant::FLOAT, "location/y", PROPERTY_HINT_NONE, "");
+    	ClassDB::add_property("GNode", info_y, "", "get_loc_y");
+		PropertyInfo info_z(Variant::FLOAT, "location/z", PROPERTY_HINT_NONE, "");
+		ClassDB::add_property("GNode", info_z, "", "get_loc_z");
 
-        ClassDB::bind_method(D_METHOD("_ready"), &GNode::_ready);
+        //ClassDB::bind_method(D_METHOD("_ready"), &GNode::_ready);
     }
 
 public:
@@ -113,11 +123,43 @@ public:
 
     float getG() const {return g;}
     int getID() const {return id;}
+	void setID(int _id) {id = _id;}
     float getRHS() const {return rhs;}
     bool getAvailable() const {return nodeAvailable;}
     bool getChanged() const {return nodeChanged;}
+	float get_loc_x() const { return location.cordX; }
+    float get_loc_y() const { return location.cordY; }
+    float get_loc_z() const { return location.cordZ; }
 
-    void _ready() {
+	void printLocation()
+	{
+		UtilityFunctions::print("Scene node address: ", (uint64_t)this);
+		UtilityFunctions::print("Scene rhs: ", rhs);
+	}
+
+	void _process(double delta)
+	{
+		Vector3 pos = get_global_position();
+
+		location.cordX = pos.x;
+		//UtilityFunctions::print("location.cordX: ", location.cordX, "pos.x: ", pos.x);Scene node address: 2282471340160
+		location.cordY = pos.y;
+		location.cordZ = pos.z;
+		/*
+		if (this->id == 80)
+		{
+			UtilityFunctions::print("Scene node address: ", (uint64_t)this);
+			UtilityFunctions::print("Scene rhs: ", rhs);
+		}*/
+	}
+	/*
+    void _ready() {addNode node address: 3132051651392
+addNode rhs: inf
+Scene node address: 3132051651392
+Scene rhs: 0.0
+Scene node address: 2475590309072
+Scene rhs: inf
+
         UtilityFunctions::print("GNode is alive");
-    }
+    }*/
 };

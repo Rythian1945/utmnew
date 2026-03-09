@@ -1,5 +1,5 @@
-# godot-cpp template
-Godot 4.5. TBC
+# Pth Finding with Godot and D* 
+Godot 4.5.
 
 ## Contents
 *
@@ -13,4 +13,8 @@ Now, you can build the project with the following command:
 scons
 ```
 
-If the build command worked, you can test it with the [project](./project) project. 
+
+## Important Notes
+
+-This is like very important. Eventually, we have to seperate the C++ code from Godot as much as possible. Unlike Unreal, Godot is a much smaller engine. Everything runs in its editor main loop. In Unreal, C++ code runs inside a massive multithreaded engine with huge memory pools. Unreal hides architectural inefficiencies extremely well. Godot makes inefficiencies immediately visible. In conclusion, to make this project multithreaded, we have to unlink as many classes as possible from Godot.
+

@@ -22,6 +22,7 @@ public:
 	Graph();
 	Graph(LinkedListNodes* listOfNodes2, float distanceForVertexConnection2, int vertexIdDistance2)
 	{
+		UtilityFunctions::print("Graph(LinkedListNodes* listOfNodes2, float distanceForVertexConnection2, int vertexIdDistance2)");
 		listOfNodes = listOfNodes2;
 		distanceForVertexConnection = distanceForVertexConnection2;
 		vertexIdDistance = vertexIdDistance2;
@@ -31,40 +32,31 @@ public:
 	//Assigns connections between nodes
 	void createGrid(LinkedListNode* head)
 	{
+		UtilityFunctions::print("createGrid");
 
-		LinkedListNode* tempHead = head;
-
-		while (tempHead != nullptr)
+		for (LinkedListNode* a = head; a != nullptr; a = a->next)
 		{
-			for (int j = 0; j < numberOfVertices && tempHead != nullptr; j++)
+			for (LinkedListNode* b = a->next; b != nullptr; b = b->next)
 			{
-				LinkedListNode* tempFollow = tempHead->next;
-				for (int i = 0; i < vertexIdDistance && tempFollow != nullptr; i++)
+				float d = heuristic(a->data, b->data);
+
+				if (d < distanceForVertexConnection)
 				{
-					float d = heuristic(&tempHead->data, &tempFollow->data);
-					
-					if (d < distanceForVertexConnection && 
-						std::find(tempHead->data.connection.begin(), tempHead->data.connection.end(), 
-							&tempFollow->data) == tempHead->data.connection.end())
-					{
-						//cout << d << endl;
-						tempFollow->data.connection.insert(&tempHead->data);
-						tempHead->data.connection.insert(&tempFollow->data);
-					}
-					tempFollow = tempFollow->next;
+					a->data->connection.insert(b->data);
+					b->data->connection.insert(a->data);
 				}
-				tempHead = tempHead->next;
 			}
 		}
 	}
 
-	void printConnections(int id, Graph* graph)
+	void printConnections(int id)
 	{
-		GNode* a = listOfNodes->findNode(id, listOfNodes);
-		std::cout << "Connections of " << a->id << std::endl;
+		GNode* a = listOfNodes->findNode(id);
+		UtilityFunctions::print("Connections for ", id);
 		for (auto i : a->connection)
 		{
-			std::cout << "\n    " << i->id << std::endl;
+			UtilityFunctions::print(i->id," g:", i->g, " rhs:", i->rhs
+			,"x: ", i->location.cordX,"y: ", i->location.cordY,"Z: ", i->location.cordZ);
 		}
 	}
 

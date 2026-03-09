@@ -2,19 +2,33 @@
 #include "gnode.h"
 #include <tuple>
 #include <cstdlib>
+
+#include <godot_cpp/classes/node3d.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 //This class will handle both the entirety of the node list and the path that the vehicle will follow
 //This list is doubly and path does not require the prev pointer
-using namespace std;
+using namespace godot;
 
 struct LinkedListNode {
-	GNode data;
-	LinkedListNode* next;
+	GNode* data;
+	LinkedListNode* next = nullptr;
 
-	LinkedListNode(GNode d) : data(d), next(nullptr) {}
+	LinkedListNode(GNode* d) : data(d) {}
 };
 
-class LinkedListNodes
+class LinkedListNodes : public Node
 {
+	GDCLASS(LinkedListNodes, Node);
+protected:
+	static void _bind_methods() {
+		ClassDB::bind_method(D_METHOD("addNode", "value"), &LinkedListNodes::addNode);
+		ClassDB::bind_method(D_METHOD("deleteNode", "value"), &LinkedListNodes::deleteNode);
+		ClassDB::bind_method(D_METHOD("printList"), &LinkedListNodes::printList);
+		ClassDB::bind_method(D_METHOD("resetList"), &LinkedListNodes::resetList);
+		ClassDB::bind_method(D_METHOD("getNodeCount"), &LinkedListNodes::getNodeCount);
+	}
+	
 public:
 	LinkedListNode* head;
 	LinkedListNode* tail;
@@ -31,7 +45,7 @@ public:
 		}
 	};
 
-	void addNode(GNode data)
+	void addNode(GNode* data)
 	{
 		LinkedListNode* newNode = new LinkedListNode(data);
 
@@ -44,13 +58,18 @@ public:
 			head = newNode;
 			numberOfVertices++;
 		}
+		if (data->id == 80)
+		{
+			UtilityFunctions::print("addNode node address: ", (uint64_t)newNode->data);
+			UtilityFunctions::print("addNode rhs: ", newNode->data->rhs);	
+		}
 		//std::cout << "GNode added: " << newNode->data->id << std::endl;
 	}
 
 	void deleteNode(GNode* data)
 	{
 
-		if (head->data == *data) {
+		if (head->data == data) {
 			LinkedListNode* temp = head;
 			head = head->next;
 			if (head == nullptr) tail = nullptr;
@@ -58,7 +77,7 @@ public:
 		}
 
 		LinkedListNode* current = head;
-		while (current->next && !(current->next->data == *data)) {
+		while (current->next && !(current->next->data == data)) {
 			current = current->next;
 		}
 
@@ -96,8 +115,8 @@ public:
 
 		LinkedListNode* temp = head;
 		while (temp != nullptr) {
-			if (temp->data.nodeChanged) {
-				return { &(temp->data), true }; // return pointer to node and true
+			if (temp->data->nodeChanged) {
+				return { (temp->data), true }; // return pointer to node and true
 			}
 			temp = temp->next;
 		}
@@ -107,6 +126,7 @@ public:
 
 	void printNode(int id)
 	{
+		/*
 		LinkedListNode* temp = head;
 		while (temp) {
 			if (temp->data.id == id)
@@ -119,26 +139,36 @@ public:
 					"\nChanged: " << temp->data.nodeChanged << "\n*******\n" << std::endl;
 			}
 			temp = temp->next;
-		}
+		}*/
 	}
 
-	GNode* findNode(int id, LinkedListNodes* nodes)
+	GNode* findNode(int id)
 	{
-		LinkedListNode* temp = nodes->head;
+		LinkedListNode* temp = this->head;
 		while (temp) {
-			if (temp->data.id == id)
+			if (temp->data->id == id)
 			{
-				return &(temp->data);
+				UtilityFunctions::print("Found: ", id);
+				return (temp->data);
 			}
 			temp = temp->next;
 		}
+		return nullptr;
 	}
 
 	void printList()
 	{
 		LinkedListNode* temp = head;
+		if (!temp) {
+			UtilityFunctions::print("List empty");
+			return;
+		}
+		UtilityFunctions::print("List");
+
+
 		while (temp) {
-			std::cout << temp->data.id << " -> ";
+			UtilityFunctions::print(temp->data->id);
+			std::cout << temp->data->id << " -> ";
 			temp = temp->next;
 		}
 		std::cout << "NULL\n";
@@ -148,9 +178,9 @@ public:
 	{
 		LinkedListNode* temp = head;
 		while (temp) {
-			temp->data.g = std::numeric_limits<float>::infinity();
-			temp->data.rhs = std::numeric_limits<float>::infinity();
-			temp->data.nodeAvailable = true;
+			temp->data->g = std::numeric_limits<float>::infinity();
+			temp->data->rhs = std::numeric_limits<float>::infinity();
+			temp->data->nodeAvailable = true;
 			temp = temp->next;
 		}
 	}
@@ -159,8 +189,8 @@ public:
 	{
 		LinkedListNode* temp = head;
 		while (temp) {
-			temp->data.g = std::numeric_limits<float>::infinity();
-			temp->data.rhs = std::numeric_limits<float>::infinity();
+			temp->data->g = std::numeric_limits<float>::infinity();
+			temp->data->rhs = std::numeric_limits<float>::infinity();
 			temp = temp->next;
 		}
 	}
@@ -168,8 +198,16 @@ public:
 	void printAll()
 	{
 		LinkedListNode* temp = head;
+		if (!temp) {
+			UtilityFunctions::print("List empty");
+			return;
+		}
+		
 		while (temp) {
-			std::cout << "ID: " << temp->data.id << " g: " << temp->data.g  << " Avalability: " <<temp->data.nodeAvailable << std::endl;
+			UtilityFunctions::print(temp->data->id," g:", temp->data->g, " rhs:", temp->data->rhs
+			,"x: ", temp->data->location.cordX,"y: ", temp->data->location.cordY,"Z: ", temp->data->location.cordZ);
+
+			std::cout << "ID: " << temp->data->id << " g: " << temp->data->g  << " Avalability: " <<temp->data->nodeAvailable << std::endl;
 			temp = temp->next;
 		}
 		std::cout << "NULL\n";
@@ -226,11 +264,13 @@ public:
 	{
 		for (LinkedListNode* temp = nodes->head; temp; temp = temp->next)
 		{
-			if (temp->data.id == id)
+			if (temp->data->id == id)
 			{
-				temp->data.nodeAvailable = false;
+				temp->data->nodeAvailable = false;
 				return;
 			}
 		}
 	}
+
+	int getNodeCount(){return numberOfVertices;}
 };

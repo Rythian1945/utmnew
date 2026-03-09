@@ -19,10 +19,6 @@ config/icon="res://icon.svg"
 
 settings/addon_root_folder="res://addons/debug_draw_3d"
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/cesium_godot/plugin.cfg", "res://addons/terrainy/plugin.cfg")
-
 [input]
 
 move_forward={

@@ -8,14 +8,12 @@ public:
 	float cordY;
 	float cordZ;
 
-	int locationID;//is location id necessary?
 
 	Location()
 	{
 		this->cordX = 0;
 		this->cordY = 0;
 		this->cordZ = 0;
-		this->locationID = 0;
 	}
 
 	Location(float cordX, float cordY, float cordZ)
@@ -23,7 +21,6 @@ public:
 		this->cordX = cordX;
 		this->cordY = cordY;
 		this->cordZ = cordZ;
-		this->locationID = 0;
 	}
 
 	Location(float cordX, float cordY, float cordZ, int locationID)
@@ -31,7 +28,6 @@ public:
 		this->cordX = cordX;
 		this->cordY = cordY;
 		this->cordZ = cordZ;
-		this->locationID = locationID;
 	}
 
 	bool operator==(const Location& other) const {

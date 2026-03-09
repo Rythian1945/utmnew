@@ -30,7 +30,7 @@ extends Node3D
 		depth = value
 		if Engine.is_editor_hint() and is_inside_tree():
 			_ready()
-
+var _id = 0
 func _ready() -> void:
 	_remove_grid()
 	_create_grid()
@@ -82,14 +82,17 @@ func _create_grid():
 				# Only spawn if NOT underground
 				if not hit or cell_world_pos.y >= hit.position.y:
 
-					var mesh := MeshInstance3D.new()
-					var sphere := SphereMesh.new()
+					var mesh := GNode.new()
+					mesh.setID(_id)
+					_id += 1
+					#var sphere := SphereMesh.new()
 
-					sphere.radius = cellSize * 0.5
-					sphere.height = cellSize
+					#sphere.radius = cellSize * 0.5
+					#sphere.height = cellSize
 
-					mesh.mesh = sphere
+					#mesh.mesh = sphere
 					add_child(mesh)
+					$"../LinkedListNodes".addNode(mesh)
 
 					mesh.global_position = cell_world_pos
 

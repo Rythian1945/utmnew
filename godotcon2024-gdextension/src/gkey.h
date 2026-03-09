@@ -56,6 +56,7 @@ public:
 
 	void PrintKey() const
 	{
+		UtilityFunctions::print(this->node->id," k1:", this->k1, " k2:", this->k2);
 		std::cout << "Keyvalue 1: " << this->k1 << "Keyvalue 2: " << this->k2  <<
 			"GNode ID: " << this->node->id << std::endl;
 	}
